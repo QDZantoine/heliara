@@ -8,12 +8,16 @@ import {
   ArrowUpRight,
 } from "lucide-react"
 
-import { Logo } from "@/components/layout/logo"
 import { Halo } from "@/components/primitives/halo"
 import { buttonVariants } from "@/components/ui/button"
 import { pageMetadata } from "@/lib/seo"
-import { site } from "@/lib/site"
-import { getVCard, VCARD_BASELINE, vcardSlugs, type VCard } from "@/lib/vcards"
+import {
+  getVCard,
+  vcardBrand,
+  vcardFilename,
+  vcardSlugs,
+  type VCard,
+} from "@/lib/vcards"
 import { cn } from "@/lib/utils"
 
 import type { Metadata } from "next"
@@ -50,10 +54,11 @@ export async function generateMetadata(
   if (!card) {
     return {}
   }
+  const brand = vcardBrand(card)
 
   return pageMetadata({
-    title: `${card.fullName} - ${site.name}`,
-    description: `${card.role} chez ${site.name}. Ses coordonnées directes, et sa carte de visite à enregistrer.`,
+    title: `${card.fullName} - ${brand.name}`,
+    description: `${card.role} chez ${brand.name}. Ses coordonnées directes, et sa carte de visite à enregistrer.`,
     path: `/vcard/${card.slug}`,
     absoluteTitle: true,
   })
@@ -65,6 +70,7 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
   if (!card) {
     notFound()
   }
+  const brand = vcardBrand(card)
 
   const action = cn(
     buttonVariants({ variant: "secondary", size: "block" }),
@@ -82,7 +88,13 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
         <header className="relative overflow-hidden bg-inverse px-6 pt-6 pb-14">
           <Halo variant="inverse" />
           <div className="relative">
-            <Logo tone="inverse" alt={`${site.name}, accueil`} />
+            {/* `unoptimized` : l'optimiseur n'apporte rien sur un SVG. */}
+            <Image
+              {...brand.logo}
+              alt={brand.name}
+              unoptimized
+              className="h-7 w-auto"
+            />
           </div>
         </header>
 
@@ -108,7 +120,7 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
             className="mt-4 h-0.5 w-10 rounded-full bg-brand"
           />
           <p className="mt-4 text-[0.9rem] leading-relaxed text-body">
-            {VCARD_BASELINE}
+            {brand.baseline}
           </p>
 
           <div className="mt-6 grid gap-2.5">
@@ -120,7 +132,7 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
             */}
             <a
               href={`/vcard/${card.slug}/card.vcf`}
-              download={`${card.slug}-heliara.vcf`}
+              download={vcardFilename(card)}
               className={cn(
                 buttonVariants({ variant: "brand", size: "block" }),
                 "justify-start gap-3.5"
@@ -160,13 +172,13 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
 
             <a href={card.website} className={action}>
               <ArrowUpRight aria-hidden="true" />
-              Découvrir {site.name}
+              Découvrir {brand.name}
             </a>
           </div>
         </div>
 
         <footer className="border-t border-line px-6 py-4 text-center text-[0.78rem] text-label">
-          {site.name} · heliara.fr
+          {brand.name} · {brand.domain}
         </footer>
       </article>
     </main>

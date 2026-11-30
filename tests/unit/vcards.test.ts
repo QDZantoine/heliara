@@ -56,7 +56,7 @@ describe("données des cartes", () => {
   })
 
   it("rend une carte par slug, et rien sur un slug inconnu", () => {
-    expect(vcardSlugs()).toEqual(["antoine", "gaetan"])
+    expect(vcardSlugs()).toEqual(["antoine", "gaetan", "alexandre"])
     expect(getVCard("antoine")?.fullName).toBe("Antoine Quendez")
     expect(getVCard("personne-qui-n-existe-pas")).toBeUndefined()
   })
@@ -158,5 +158,14 @@ describe("vcardText", () => {
 
   it("nomme le fichier de façon retrouvable dans un dossier de téléchargements", () => {
     expect(vcardFilename(card)).toBe("antoine-heliara.vcf")
+  })
+
+  it("tend la carte au nom de sa marque : organisation, note et fichier", () => {
+    const hexceos = getVCard("alexandre") as VCard
+    const text = vcardText(hexceos)
+    expect(text).toContain("ORG:Hexceos\r\n")
+    expect(text).not.toContain("Heliara")
+    expect(vcardFilename(hexceos)).toBe("alexandre-hexceos.vcf")
+    expect(vcardText(card)).toContain("ORG:Heliara\r\n")
   })
 })

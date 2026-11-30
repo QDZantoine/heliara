@@ -15,8 +15,55 @@ import { absoluteUrl } from "@/lib/seo"
  * qu'on ne donnerait pas sur une carte de papier.
  */
 
+/**
+ * La marque au nom de laquelle une carte est tendue.
+ *
+ * Une carte peut l'être au nom d'une marque sœur : la personne se présente alors sous
+ * cette marque - logo, organisation du `.vcf`, site, baseline. La page reste servie et
+ * dessinée par Heliara, seule l'identité affichée change.
+ */
+export type VCardBrand = {
+  name: string
+  website: string
+  /** L'adresse du site, écrite pour être lue (pied de carte). */
+  domain: string
+  baseline: string
+  /** Le métier, pour le champ « Notes » de la fiche contact. */
+  note: string
+  /** Le lockup blanc, posé sur l'en-tête encre. */
+  logo: { src: string; width: number; height: number }
+}
+
+export const VCARD_BRANDS = {
+  heliara: {
+    name: "Heliara",
+    website: "https://heliara.fr",
+    domain: "heliara.fr",
+    baseline:
+      "Studio de conception et de développement de produits numériques sur mesure. Votre métier, traduit en produit.",
+    note: "Studio de conception et développement de produits numériques sur mesure : plateformes, SaaS, ERP, sites, automatisations.",
+    logo: {
+      src: "/logos/logo-brand-heliara-white.svg",
+      width: 436,
+      height: 158,
+    },
+  },
+  hexceos: {
+    name: "Hexceos",
+    website: "https://hexceos.fr",
+    domain: "hexceos.fr",
+    baseline: "Conseil, ingénierie logicielle et cybersécurité.",
+    note: "Conseil, ingénierie logicielle et cybersécurité.",
+    logo: { src: "/logos/logo-hexceos-white.svg", width: 774, height: 242 },
+  },
+} satisfies Record<string, VCardBrand>
+
+export type VCardBrandKey = keyof typeof VCARD_BRANDS
+
 export type VCard = {
   slug: string
+  /** La marque de la carte. Absente : Heliara. */
+  brand?: VCardBrandKey
   firstName: string
   lastName: string
   fullName: string
@@ -93,23 +140,35 @@ export const VCARDS: Record<string, VCard> = {
     initials: "GM",
     photo: { light: "/team/gaetan-white.png", dark: "/team/gaetan-orange.png" },
   },
-  // Alexandre n'en a pas : hors du périmètre pour l'instant, et publier le numéro
-  // direct de quelqu'un ne se décide pas à sa place.
+  alexandre: {
+    slug: "alexandre",
+    brand: "hexceos",
+    firstName: "Alexandre",
+    lastName: "Robine Decourcelle",
+    fullName: "Alexandre Robine Decourcelle",
+    role: "Directeur général - Expert cybersécurité",
+    email: "robine.alexandre@hexceos.fr",
+    phone: "+33660494245",
+    phoneDisplay: "06 60 49 42 45",
+    website: "https://hexceos.fr",
+    initials: "AR",
+    photo: {
+      light: "/team/alexandre-white.png",
+      dark: "/team/alexandre-orange.png",
+    },
+  },
 }
 
-/** La baseline de la carte. Reprise du site, à un endroit près : elle y est plus courte. */
-export const VCARD_BASELINE =
-  "Studio de conception et de développement de produits numériques sur mesure. Votre métier, traduit en produit."
-
 /**
- * La note du fichier `.vcf`.
+ * La marque d'une carte.
  *
- * Elle atterrit dans le champ « Notes » de la fiche contact, qui est souvent la seule
- * chose que le destinataire relira six mois plus tard : elle dit le métier, pas la
+ * Sa `note` atterrit dans le champ « Notes » de la fiche contact, qui est souvent la
+ * seule chose que le destinataire relira six mois plus tard : elle dit le métier, pas la
  * baseline.
  */
-const VCARD_NOTE =
-  "Studio de conception et développement de produits numériques sur mesure : plateformes, SaaS, ERP, sites, automatisations."
+export function vcardBrand(card: VCard): VCardBrand {
+  return VCARD_BRANDS[card.brand ?? "heliara"]
+}
 
 export function getVCard(slug: string): VCard | undefined {
   return VCARDS[slug]
@@ -206,16 +265,17 @@ function escapeValue(value: string): string {
  * corrige en remplaçant le fichier - un base64 se corrige en rediffusant la carte.
  */
 export function vcardText(card: VCard): string {
+  const brand = vcardBrand(card)
   const lines = [
     "BEGIN:VCARD",
     "VERSION:3.0",
     `N:${escapeValue(card.lastName)};${escapeValue(card.firstName)};;;`,
     `FN:${escapeValue(card.fullName)}`,
-    "ORG:Heliara",
+    `ORG:${escapeValue(brand.name)}`,
     `TITLE:${escapeValue(card.role)}`,
     `TEL;TYPE=CELL,VOICE:${escapeValue(card.phone)}`,
     `URL:${escapeValue(card.website)}`,
-    `NOTE:${escapeValue(VCARD_NOTE)}`,
+    `NOTE:${escapeValue(brand.note)}`,
   ]
 
   if (card.email) {
@@ -238,5 +298,5 @@ export function vcardText(card: VCard): string {
 
 /** Le nom du fichier téléchargé. C'est ce que le destinataire verra dans ses fichiers. */
 export function vcardFilename(card: VCard): string {
-  return `${card.slug}-heliara.vcf`
+  return `${card.slug}-${vcardBrand(card).name.toLowerCase()}.vcf`
 }

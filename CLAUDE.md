@@ -549,7 +549,12 @@ moteurs. Rien n'y figure qui ne soit sur une carte de papier - et c'est le crit�
 décider ce qu'on ajoute à `lib/vcards.ts`.
 
 **Une carte n'existe qu'avec l'accord de l'intéressé** : publier le numéro direct de
-quelqu'un ne se décide pas à sa place. C'est pourquoi seule celle d'Antoine existe.
+quelqu'un ne se décide pas à sa place.
+
+**Une carte peut être tendue au nom d'une marque sœur** : le champ `brand` de
+`lib/vcards.ts` (`VCARD_BRANDS`) change le logo de l'en-tête, la baseline, le lien du
+site, le pied de carte, `ORG` et la note du `.vcf`, et le nom du fichier. La carte
+d'Alexandre est au nom d'Hexceos ; la page reste dessinée dans la DA Heliara.
 
 Quatre points sur le `.vcf`, tous payés par une mesure :
 
