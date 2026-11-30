@@ -189,6 +189,8 @@ export const VCARDS: Record<string, VCard> = {
     phoneDisplay: "07 63 67 44 68",
     website: "https://lessonsharing.fr",
     initials: "BH",
+    /* Un seul fichier, déjà détouré en rond sur fond bleu LessonSharing : il va aux deux thèmes. */
+    photo: { light: "/team/behnam.webp", dark: "/team/behnam.webp" },
   },
 }
 

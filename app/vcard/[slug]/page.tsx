@@ -146,7 +146,9 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
           <div className="relative flex items-center gap-2.5">
             {/* `unoptimized` : le fichier est déjà à sa taille d'affichage. */}
             <Image
-              {...brand.logo}
+              src={brand.logo.src}
+              width={brand.logo.width}
+              height={brand.logo.height}
               alt={brand.logo.wordmark ? "" : brand.name}
               unoptimized
               className="h-7 w-auto"
