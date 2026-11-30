@@ -31,7 +31,13 @@ export type VCardBrand = {
   /** Le métier, pour le champ « Notes » de la fiche contact. */
   note: string
   /** Le lockup blanc, posé sur l'en-tête encre. */
-  logo: { src: string; width: number; height: number }
+  logo: {
+    src: string
+    width: number
+    height: number
+    /** Le fichier n'est qu'un symbole : le nom de la marque s'écrit à côté. */
+    wordmark?: boolean
+  }
 }
 
 export const VCARD_BRANDS = {
@@ -55,6 +61,19 @@ export const VCARD_BRANDS = {
     baseline: "Conseil, ingénierie logicielle et cybersécurité.",
     note: "Conseil, ingénierie logicielle et cybersécurité.",
     logo: { src: "/logos/logo-hexceos-white.svg", width: 774, height: 242 },
+  },
+  lessonsharing: {
+    name: "LessonSharing",
+    website: "https://lessonsharing.fr",
+    domain: "lessonsharing.fr",
+    baseline: "Des formateurs experts du terrain, pour vos formations IT.",
+    note: "LessonSharing connecte les experts du numérique avec les établissements qui forment les talents de demain.",
+    logo: {
+      src: "/logos/logo-lessonsharing-white.png",
+      width: 66,
+      height: 112,
+      wordmark: true,
+    },
   },
 } satisfies Record<string, VCardBrand>
 
@@ -157,6 +176,19 @@ export const VCARDS: Record<string, VCard> = {
       light: "/team/alexandre-white.png",
       dark: "/team/alexandre-white.png",
     },
+  },
+  behnam: {
+    slug: "behnam",
+    brand: "lessonsharing",
+    firstName: "Behnam",
+    lastName: "Hugnot",
+    fullName: "Behnam Hugnot",
+    role: "Responsable relation écoles et placement",
+    email: "hugnot.behnam@lessonsharing.fr",
+    phone: "+33763674468",
+    phoneDisplay: "07 63 67 44 68",
+    website: "https://lessonsharing.fr",
+    initials: "BH",
   },
 }
 

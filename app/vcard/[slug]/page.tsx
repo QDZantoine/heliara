@@ -1,4 +1,4 @@
-import { Funnel_Display, Funnel_Sans } from "next/font/google"
+import { Funnel_Display, Funnel_Sans, Inter } from "next/font/google"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import {
@@ -18,6 +18,7 @@ import {
   vcardFilename,
   vcardSlugs,
   type VCard,
+  type VCardBrandKey,
 } from "@/lib/vcards"
 import { cn } from "@/lib/utils"
 
@@ -58,6 +59,34 @@ const funnelSans = Funnel_Sans({
   preload: false,
 })
 
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  preload: false,
+})
+
+/**
+ * L'habillage d'une carte de marque sœur : la classe de `globals.css` qui redéfinit les
+ * variables `--hel-*`, les polices de son site et le rayon de ses cartes. Heliara n'en a
+ * pas : c'est la DA du site.
+ */
+const BRAND_SKINS: Partial<
+  Record<VCardBrandKey, { className: string; radius: string }>
+> = {
+  hexceos: {
+    className: cn(
+      "hel-vcard-hexceos",
+      funnelDisplay.variable,
+      funnelSans.variable
+    ),
+    radius: "rounded-[10px]",
+  },
+  lessonsharing: {
+    className: cn("hel-vcard-lessonsharing", inter.variable),
+    radius: "rounded-lg",
+  },
+}
+
 export async function generateStaticParams() {
   return vcardSlugs().map((slug) => ({ slug }))
 }
@@ -87,7 +116,7 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
     notFound()
   }
   const brand = vcardBrand(card)
-  const hexceos = card.brand === "hexceos"
+  const skin = card.brand ? BRAND_SKINS[card.brand] : undefined
 
   const action = cn(
     buttonVariants({ variant: "secondary", size: "block" }),
@@ -98,18 +127,13 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
     <main
       className={cn(
         "flex min-h-dvh flex-col items-center justify-center bg-page px-5 py-8",
-        hexceos &&
-          cn(
-            "hel-vcard-hexceos font-sans text-body",
-            funnelDisplay.variable,
-            funnelSans.variable
-          )
+        skin && cn("font-sans text-body", skin.className)
       )}
     >
       <article
         className={cn(
           "w-full max-w-100 overflow-hidden border border-line bg-surface shadow-3",
-          hexceos ? "rounded-[10px]" : "rounded-xl"
+          skin?.radius ?? "rounded-xl"
         )}
       >
         {/*
@@ -119,14 +143,19 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
         */}
         <header className="relative overflow-hidden bg-inverse px-6 pt-6 pb-14">
           <Halo variant="inverse" />
-          <div className="relative">
-            {/* `unoptimized` : l'optimiseur n'apporte rien sur un SVG. */}
+          <div className="relative flex items-center gap-2.5">
+            {/* `unoptimized` : le fichier est déjà à sa taille d'affichage. */}
             <Image
               {...brand.logo}
-              alt={brand.name}
+              alt={brand.logo.wordmark ? "" : brand.name}
               unoptimized
               className="h-7 w-auto"
             />
+            {brand.logo.wordmark ? (
+              <span className="font-display text-lg font-bold text-inverse-fg">
+                {brand.name}
+              </span>
+            ) : null}
           </div>
         </header>
 
@@ -185,8 +214,15 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
             {card.email ? (
               <a href={`mailto:${card.email}`} className={action}>
                 <Mail aria-hidden="true" />
-                {/* `break-all` : une adresse longue ne doit pas élargir la carte. */}
-                <span className="break-all">{card.email}</span>
+                {/*
+                  Une adresse longue ne doit pas élargir la carte. Le bouton est en
+                  `nowrap` : la ligne se rouvre ici, et `<wbr>` place la coupure après
+                  l'arobase plutôt qu'au milieu du domaine.
+                */}
+                <span className="min-w-0 leading-tight [overflow-wrap:anywhere] whitespace-normal">
+                  {card.email.split("@")[0]}@<wbr />
+                  {card.email.split("@")[1]}
+                </span>
               </a>
             ) : null}
 

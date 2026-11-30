@@ -554,7 +554,11 @@ quelqu'un ne se décide pas à sa place.
 **Une carte peut être tendue au nom d'une marque sœur** : le champ `brand` de
 `lib/vcards.ts` (`VCARD_BRANDS`) change le logo de l'en-tête, la baseline, le lien du
 site, le pied de carte, `ORG` et la note du `.vcf`, et le nom du fichier. La carte
-d'Alexandre est au nom d'Hexceos ; la page reste dessinée dans la DA Heliara.
+d'Alexandre est au nom d'Hexceos, celle de Behnam au nom de LessonSharing. Chaque
+marque sœur a son habillage : une classe de `globals.css` (`.hel-vcard-hexceos`,
+`.hel-vcard-lessonsharing`) qui redéfinit les variables `--hel-*` sur la carte, plus
+ses polices et son rayon (`BRAND_SKINS` de la page). Ces cartes restent claires dans
+les deux thèmes, comme les sites des deux marques.
 
 Quatre points sur le `.vcf`, tous payés par une mesure :
 
