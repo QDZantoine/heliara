@@ -1,3 +1,4 @@
+import { Funnel_Display, Funnel_Sans } from "next/font/google"
 import Image from "next/image"
 import { notFound } from "next/navigation"
 import {
@@ -42,6 +43,21 @@ import type { Metadata } from "next"
  * actions concurrentes.
  */
 
+/*
+  Les polices du site Hexceos, pour sa seule carte. `preload: false` : déclarées
+  sur toutes les cartes, elles ne sont téléchargées que là où elles servent.
+*/
+const funnelDisplay = Funnel_Display({
+  subsets: ["latin"],
+  variable: "--font-funnel-display",
+  preload: false,
+})
+const funnelSans = Funnel_Sans({
+  subsets: ["latin"],
+  variable: "--font-funnel-sans",
+  preload: false,
+})
+
 export async function generateStaticParams() {
   return vcardSlugs().map((slug) => ({ slug }))
 }
@@ -71,6 +87,7 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
     notFound()
   }
   const brand = vcardBrand(card)
+  const hexceos = card.brand === "hexceos"
 
   const action = cn(
     buttonVariants({ variant: "secondary", size: "block" }),
@@ -78,8 +95,23 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
   )
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center bg-page px-5 py-8">
-      <article className="w-full max-w-100 overflow-hidden rounded-xl border border-line bg-surface shadow-3">
+    <main
+      className={cn(
+        "flex min-h-dvh flex-col items-center justify-center bg-page px-5 py-8",
+        hexceos &&
+          cn(
+            "hel-vcard-hexceos font-sans text-body",
+            funnelDisplay.variable,
+            funnelSans.variable
+          )
+      )}
+    >
+      <article
+        className={cn(
+          "w-full max-w-100 overflow-hidden border border-line bg-surface shadow-3",
+          hexceos ? "rounded-[10px]" : "rounded-xl"
+        )}
+      >
         {/*
           L'en-tête encre, avec le lockup blanc et un unique halo. Le portrait le
           chevauche : c'est ce qui donne à la carte sa profondeur sans un seul filet,

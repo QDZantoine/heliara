@@ -152,9 +152,10 @@ export const VCARDS: Record<string, VCard> = {
     phoneDisplay: "06 60 49 42 45",
     website: "https://hexceos.fr",
     initials: "AR",
+    /* Le fond orange est celui d'Heliara : la carte Hexceos reste claire, donc blanc partout. */
     photo: {
       light: "/team/alexandre-white.png",
-      dark: "/team/alexandre-orange.png",
+      dark: "/team/alexandre-white.png",
     },
   },
 }
