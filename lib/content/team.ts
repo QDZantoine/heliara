@@ -97,7 +97,7 @@ export const team: Person[] = [
   ...partners,
   {
     initials: "AR",
-    name: "Alexandre Robine Decourcelle",
+    name: "Alexandre Robine",
     role: "Expert cybersécurité - DG Hexceos",
     bio: "Co-fondateur de Hexceos, consultant et formateur en cybersécurité, directeur général d'Hexceos. Ancien référent cybersécurité et ingénieur DevOps chez Thales. Lead pentester (architectures, services applicatifs, embarqué), il sécurise les produits Heliara dès la conception - du durcissement applicatif au cloud (AWS, Azure, Terraform).",
     skills: [
