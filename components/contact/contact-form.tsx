@@ -61,14 +61,19 @@ function Field({
  */
 function ContactForm() {
   const [result, setResult] = React.useState<ContactResult | null>(null)
+  // Heure d'affichage, pour que le serveur écarte un envoi trop rapide pour un humain.
+  const shownAt = React.useRef(0)
+  React.useEffect(() => {
+    shownAt.current = Date.now()
+  }, [])
 
   const form = useForm({
     resolver: standardSchemaResolver(contactSchema),
     defaultValues: contactDefaults,
   })
 
-  const onSubmit = form.handleSubmit(async (values) => {
-    const response = await submitContact(values)
+  async function sendValues(values: typeof contactDefaults, elapsedMs: number) {
+    const response = await submitContact({ ...values, elapsedMs })
 
     if (response.fieldErrors) {
       for (const [field, message] of Object.entries(response.fieldErrors)) {
@@ -81,7 +86,15 @@ function ContactForm() {
     if (response.status === "sent") {
       form.reset()
     }
-  })
+  }
+
+  // Mesurée ici, dans le gestionnaire d'évènement : le rappel de `handleSubmit` est
+  // pris pour du code de rendu par `react-hooks/purity`. Une durée et non une heure,
+  // car les horloges du visiteur et du serveur diffèrent.
+  function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+    const elapsedMs = Date.now() - shownAt.current
+    return form.handleSubmit((values) => sendValues(values, elapsedMs))(event)
+  }
 
   if (result?.status === "sent") {
     return (

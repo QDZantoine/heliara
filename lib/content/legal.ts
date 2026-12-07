@@ -155,7 +155,7 @@ export const privacyPolicy: LegalSection[] = [
       {
         label: "Formulaire de contact",
         value:
-          "Nom, société, adresse électronique, description du projet et enveloppe envisagée. Finalité : répondre à votre demande. Base légale : votre consentement.",
+          "Nom, société, adresse électronique, description du projet et enveloppe envisagée. Finalité : répondre à votre demande. Base légale : votre consentement. Pour limiter les envois abusifs, votre adresse IP est gardée en mémoire une heure au plus, sans être enregistrée ni transmise. Base légale : notre intérêt légitime.",
       },
       {
         /*

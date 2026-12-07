@@ -7,6 +7,14 @@ import { site } from "@/lib/site"
 /** Le dernier message remis à Resend, et la réponse qu'il doit renvoyer. */
 const send = vi.fn()
 
+/** Adresse IP du visiteur simulé, changée à chaque test pour isoler la limite. */
+let ip = ""
+let ipCounter = 0
+
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers({ "x-forwarded-for": `${ip}, 10.0.0.1` }),
+}))
+
 vi.mock("resend", () => ({
   Resend: class {
     emails = { send }
@@ -27,9 +35,12 @@ const valid = {
   project: "Nous voulons refondre notre espace client, aujourd'hui illisible.",
   budget: budgetRanges[1],
   website: "",
+  elapsedMs: 12_000,
 }
 
 beforeEach(() => {
+  ipCounter += 1
+  ip = `203.0.113.${ipCounter}`
   send.mockReset()
   send.mockResolvedValue({ data: { id: "msg_1" }, error: null })
   process.env.RESEND_API_KEY = "re_test"
@@ -100,6 +111,61 @@ describe("submitContact", () => {
     it("laisse passer un humain, dont le leurre est vide", async () => {
       await submitContact({ ...valid, website: "" })
       expect(send).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe("envoi trop rapide", () => {
+    it("répond « envoyé » sans rien envoyer sous trois secondes", async () => {
+      const result = await submitContact({ ...valid, elapsedMs: 1200 })
+      expect(result).toEqual({ status: "sent" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    it("écarte un envoi qui n'est pas passé par le formulaire", async () => {
+      const result = await submitContact(omit(valid, "elapsedMs"))
+      expect(result).toEqual({ status: "sent" })
+      expect(send).not.toHaveBeenCalled()
+    })
+  })
+
+  describe("liens suspects", () => {
+    it("répond « envoyé » sans rien envoyer pour un faux dossier projet", async () => {
+      const result = await submitContact({
+        ...valid,
+        project:
+          "Quel devis pour un portail client ? Le projet est ici : https://dropshare.online/fr/net/heliara",
+      })
+      expect(result).toEqual({ status: "sent" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    it("écarte un raccourcisseur, même dans le nom de la société", async () => {
+      await submitContact({ ...valid, company: "Voir bit.ly/abc" })
+      expect(send).not.toHaveBeenCalled()
+    })
+
+    it("laisse passer un lien vers un site ordinaire", async () => {
+      await submitContact({
+        ...valid,
+        project: `${valid.project} Notre site actuel : https://atelier-roux.fr`,
+      })
+      expect(send).toHaveBeenCalledOnce()
+    })
+  })
+
+  describe("limite par adresse IP", () => {
+    it("refuse le quatrième envoi de l'heure, et le dit", async () => {
+      for (let i = 0; i < 3; i++) await submitContact(valid)
+      const result = await submitContact(valid)
+      expect(send).toHaveBeenCalledTimes(3)
+      expect(result.status).toBe("error")
+      expect(result.formError).toContain(site.email)
+    })
+
+    it("compte chaque adresse séparément", async () => {
+      for (let i = 0; i < 3; i++) await submitContact(valid)
+      ip = "198.51.100.7"
+      await expect(submitContact(valid)).resolves.toEqual({ status: "sent" })
     })
   })
 

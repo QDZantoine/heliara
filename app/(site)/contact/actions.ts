@@ -1,5 +1,6 @@
 "use server"
 
+import { headers } from "next/headers"
 import { Resend } from "resend"
 import { z } from "zod"
 
@@ -27,6 +28,56 @@ export type ContactResult = {
  *
  * `replyTo` porte l'adresse du prospect : répondre au message suffit.
  */
+/**
+ * Sous ce délai entre l'affichage du formulaire et l'envoi, ce n'est pas un humain :
+ * personne ne remplit quatre champs et vingt caractères aussi vite.
+ */
+const MIN_FILL_MS = 3000
+
+/**
+ * Domaines qu'un prospect n'a aucune raison de citer : raccourcisseurs, qui masquent
+ * la destination, et hébergeurs de « dossier projet » piégé. Un lien vers un site
+ * ordinaire reste accepté - un vrai prospect cite souvent son site actuel.
+ */
+const BLOCKED_LINK =
+  /\b(?:dropshare\.[a-z]+|bit\.ly|tinyurl\.com|t\.ly|cutt\.ly|is\.gd|rb\.gy|ow\.ly|tiny\.cc|shorturl\.at|rebrand\.ly|goo\.gl)\b/i
+
+const RATE_LIMIT = 3
+const RATE_WINDOW_MS = 60 * 60 * 1000
+
+/**
+ * Horodatages des derniers envois, par adresse IP.
+ *
+ * shortcut: mémoire du processus, donc remise à zéro à chaque redémarrage et non
+ * partagée entre instances - passer par la base si le site tourne un jour sur
+ * plusieurs processus de lecture.
+ */
+const recentSubmissions = new Map<string, number[]>()
+
+/** Vrai si cette adresse a déjà envoyé `RATE_LIMIT` messages dans l'heure. */
+function isRateLimited(ip: string, now: number) {
+  for (const [key, times] of recentSubmissions) {
+    const fresh = times.filter((time) => now - time < RATE_WINDOW_MS)
+    if (fresh.length) recentSubmissions.set(key, fresh)
+    else recentSubmissions.delete(key)
+  }
+  const times = recentSubmissions.get(ip) ?? []
+  if (times.length >= RATE_LIMIT) return true
+  recentSubmissions.set(ip, [...times, now])
+  return false
+}
+
+async function clientIp() {
+  const list = await headers()
+  // `x-forwarded-for` peut contenir une chaîne de mandataires : la première
+  // adresse est celle du visiteur.
+  const forwarded = list.get("x-forwarded-for")?.split(",")[0]?.trim()
+  return forwarded || list.get("x-real-ip") || "inconnue"
+}
+
+/** Durée de remplissage mesurée par le formulaire, hors du schéma des champs. */
+const timingSchema = z.object({ elapsedMs: z.number() })
+
 export async function submitContact(input: unknown): Promise<ContactResult> {
   const parsed = contactSchema.safeParse(input)
 
@@ -43,9 +94,39 @@ export async function submitContact(input: unknown): Promise<ContactResult> {
 
   const values = parsed.data
 
-  // Leurre rempli : on ne signale rien et on n'envoie rien.
+  /*
+    Les trois filtres anti-robot répondent « envoyé » sans rien envoyer : un robot ne
+    doit pas apprendre qu'il a été détecté. Ils sont journalisés pour qu'un faux
+    positif reste visible.
+  */
+  // Leurre rempli.
   if (values.website) {
     return { status: "sent" }
+  }
+
+  // Envoyé trop vite, ou sans passer par le formulaire qui mesure la durée.
+  const timing = timingSchema.safeParse(input)
+  if (!timing.success || timing.data.elapsedMs < MIN_FILL_MS) {
+    console.warn("Contact : envoi trop rapide, ignoré.", values.email)
+    return { status: "sent" }
+  }
+
+  const fields = [values.name, values.company, values.email, values.project]
+  if (fields.some((field) => BLOCKED_LINK.test(field))) {
+    console.warn("Contact : lien suspect, message ignoré.", values.email)
+    return { status: "sent" }
+  }
+
+  // La limite n'est pas un secret : un humain qui la touche doit le savoir.
+  if (isRateLimited(await clientIp(), Date.now())) {
+    console.warn(
+      "Contact : trop d'envois depuis la même adresse.",
+      values.email
+    )
+    return {
+      status: "error",
+      formError: `Vous nous avez déjà écrit plusieurs fois cette heure-ci. Pour ajouter un détail, écrivez-nous directement à ${site.email}.`,
+    }
   }
 
   const apiKey = process.env.RESEND_API_KEY?.trim()
