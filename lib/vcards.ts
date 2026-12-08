@@ -182,6 +182,22 @@ export const VCARDS: Record<string, VCard> = {
       dark: "/team/alexandre-white.png",
     },
   },
+  mohand: {
+    slug: "mohand",
+    brand: "hexceos",
+    firstName: "Mohand",
+    lastName: "Moukah",
+    fullName: "Mohand Moukah",
+    role: "Directeur des opérations",
+    email: "moukah.mohand@hexceos.fr",
+    phone: "+33660711271",
+    phoneDisplay: "06 60 71 12 71",
+    website: "https://hexceos.fr",
+    linkedinUrl: "https://www.linkedin.com/in/mohand-moukah-99029b224/",
+    initials: "MM",
+    /* Photo sur fond clair : la carte Hexceos reste claire dans les deux thèmes. */
+    photo: { light: "/team/mohand.png", dark: "/team/mohand.png" },
+  },
   behnam: {
     slug: "behnam",
     brand: "lessonsharing",

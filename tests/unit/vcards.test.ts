@@ -56,7 +56,13 @@ describe("données des cartes", () => {
   })
 
   it("rend une carte par slug, et rien sur un slug inconnu", () => {
-    expect(vcardSlugs()).toEqual(["antoine", "gaetan", "alexandre", "behnam"])
+    expect(vcardSlugs()).toEqual([
+      "antoine",
+      "gaetan",
+      "alexandre",
+      "mohand",
+      "behnam",
+    ])
     expect(getVCard("antoine")?.fullName).toBe("Antoine Quendez")
     expect(getVCard("personne-qui-n-existe-pas")).toBeUndefined()
   })
