@@ -102,7 +102,7 @@ export type VCard = {
   website: string
   /** Prise de rendez-vous. Absente, le bouton n'est pas rendu. */
   calUrl?: string
-  /** Profil LinkedIn, repris dans le `.vcf` seulement. */
+  /** Profil LinkedIn : un bouton sur la carte, une URL étiquetée dans le `.vcf`. */
   linkedinUrl?: string
   initials: string
   /**

@@ -11,6 +11,7 @@ import {
 
 import { Halo } from "@/components/primitives/halo"
 import { buttonVariants } from "@/components/ui/button"
+import { LinkedInGlyph } from "@/components/ui/linkedin-link"
 import { pageMetadata } from "@/lib/seo"
 import {
   getVCard,
@@ -237,6 +238,19 @@ export default async function VCardPage(props: PageProps<"/vcard/[slug]">) {
               >
                 <CalendarClock aria-hidden="true" />
                 Prendre rendez-vous
+              </a>
+            ) : null}
+
+            {card.linkedinUrl ? (
+              <a
+                href={card.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={action}
+              >
+                {/* `size-4` : la taille des icônes lucide des autres boutons. */}
+                <LinkedInGlyph className="size-4" />
+                Voir sur LinkedIn
               </a>
             ) : null}
 
