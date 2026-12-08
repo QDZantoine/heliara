@@ -148,6 +148,21 @@ describe("vcardText", () => {
     expect(vcardText(card)).toContain("URL;TYPE=Rendez-vous:https://cal.com/")
   })
 
+  it("reprend le profil LinkedIn en URL étiquetée, lue par iOS comme Android", () => {
+    expect(vcardText(card)).toContain(
+      "URL;TYPE=LinkedIn:https://www.linkedin.com/in/antoinequendez/"
+    )
+    expect(vcardText({ ...card, linkedinUrl: undefined })).not.toContain(
+      "LinkedIn"
+    )
+  })
+
+  it("donne un profil LinkedIn à chaque carte", () => {
+    for (const vcard of Object.values(VCARDS)) {
+      expect(vcard.linkedinUrl).toMatch(/^https:\/\/www\.linkedin\.com\/in\//)
+    }
+  })
+
   it("omet l'adresse plutôt que d'en deviner une", () => {
     // Gaëtan n'a pas encore donné la sienne : une adresse devinée d'apres le motif
     // d'une autre est un contact qui rebondit, sur une carte qu'on vient de tendre.

@@ -102,6 +102,8 @@ export type VCard = {
   website: string
   /** Prise de rendez-vous. Absente, le bouton n'est pas rendu. */
   calUrl?: string
+  /** Profil LinkedIn, repris dans le `.vcf` seulement. */
+  linkedinUrl?: string
   initials: string
   /**
    * Autorise l'affichage du numéro **hors de sa carte**, aujourd'hui le bloc
@@ -139,6 +141,7 @@ export const VCARDS: Record<string, VCard> = {
     phoneDisplay: "07 43 75 25 72",
     website: "https://heliara.fr",
     calUrl: "https://cal.com/antoine-quendez-gcmupq",
+    linkedinUrl: "https://www.linkedin.com/in/antoinequendez/",
     initials: "AQ",
     listPhoneOnSite: true,
     photo: {
@@ -156,6 +159,7 @@ export const VCARDS: Record<string, VCard> = {
     phone: "+33763674595",
     phoneDisplay: "07 63 67 45 95",
     website: "https://heliara.fr",
+    linkedinUrl: "https://www.linkedin.com/in/ga%C3%ABtan-maiuri-723a79a4/",
     initials: "GM",
     photo: { light: "/team/gaetan-white.png", dark: "/team/gaetan-orange.png" },
   },
@@ -170,6 +174,7 @@ export const VCARDS: Record<string, VCard> = {
     phone: "+33660494245",
     phoneDisplay: "06 60 49 42 45",
     website: "https://hexceos.fr",
+    linkedinUrl: "https://www.linkedin.com/in/alexandre-robine-646855395/",
     initials: "AR",
     /* Le fond orange est celui d'Heliara : la carte Hexceos reste claire, donc blanc partout. */
     photo: {
@@ -188,6 +193,7 @@ export const VCARDS: Record<string, VCard> = {
     phone: "+33763674468",
     phoneDisplay: "07 63 67 44 68",
     website: "https://lessonsharing.fr",
+    linkedinUrl: "https://www.linkedin.com/in/behnam-hugnot-79569b30/",
     initials: "BH",
     /* Un seul fichier, déjà détouré en rond sur fond bleu LessonSharing : il va aux deux thèmes. */
     photo: { light: "/team/behnam.webp", dark: "/team/behnam.webp" },
@@ -321,6 +327,12 @@ export function vcardText(card: VCard): string {
     // Une seconde URL, étiquetée : la fiche contact garde alors le lien de prise de
     // rendez-vous à côté du site, au lieu de le perdre.
     lines.push(`URL;TYPE=Rendez-vous:${escapeValue(card.calUrl)}`)
+  }
+
+  if (card.linkedinUrl) {
+    // Une URL étiquetée et non `X-SOCIALPROFILE`, que seuls les Contacts d'iOS lisent :
+    // Android l'ignorerait et le profil serait perdu.
+    lines.push(`URL;TYPE=LinkedIn:${escapeValue(card.linkedinUrl)}`)
   }
 
   if (card.photo) {
